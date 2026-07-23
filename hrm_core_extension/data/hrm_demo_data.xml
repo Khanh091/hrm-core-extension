@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="department_board" model="hr.department">
+        <field name="name">Ban Giám đốc</field>
+        <field name="department_code">BGD</field>
+        <field name="description">Executive Board</field>
+    </record>
+    <record id="department_hr" model="hr.department">
+        <field name="name">Phòng Nhân sự</field>
+        <field name="department_code">NS</field>
+        <field name="description">Human Resources Department</field>
+    </record>
+    <record id="department_it" model="hr.department">
+        <field name="name">Phòng CNTT</field>
+        <field name="department_code">CNTT</field>
+        <field name="description">Information Technology Department</field>
+    </record>
+    <record id="department_accounting" model="hr.department">
+        <field name="name">Phòng Kế toán</field>
+        <field name="department_code">KT</field>
+        <field name="description">Accounting Department</field>
+    </record>
+
+    <record id="job_hr_manager" model="hr.job">
+        <field name="name">HR Manager</field>
+        <field name="department_id" ref="department_hr"/>
+    </record>
+    <record id="job_backend_developer" model="hr.job">
+        <field name="name">Backend Developer</field>
+        <field name="department_id" ref="department_it"/>
+    </record>
+    <record id="job_frontend_developer" model="hr.job">
+        <field name="name">Frontend Developer</field>
+        <field name="department_id" ref="department_it"/>
+    </record>
+    <record id="job_accountant" model="hr.job">
+        <field name="name">Accountant</field>
+        <field name="department_id" ref="department_accounting"/>
+    </record>
+
+    <record id="employee_director" model="hr.employee">
+        <field name="name">Nguyễn Văn Giám Đốc</field>
+        <field name="department_id" ref="department_board"/>
+        <field name="job_title">Director</field>
+        <field name="join_date" eval="(DateTime.today() - relativedelta(years=8)).strftime('%Y-%m-%d')"/>
+        <field name="employment_status">official</field>
+    </record>
+    <record id="employee_hr_manager" model="hr.employee">
+        <field name="name">Trần Thị Nhân Sự</field>
+        <field name="department_id" ref="department_hr"/>
+        <field name="job_id" ref="job_hr_manager"/>
+        <field name="parent_id" ref="employee_director"/>
+        <field name="join_date" eval="(DateTime.today() - relativedelta(years=5)).strftime('%Y-%m-%d')"/>
+        <field name="employment_status">official</field>
+    </record>
+    <record id="employee_backend" model="hr.employee">
+        <field name="name">Lê Văn Backend</field>
+        <field name="department_id" ref="department_it"/>
+        <field name="job_id" ref="job_backend_developer"/>
+        <field name="parent_id" ref="employee_director"/>
+        <field name="join_date" eval="(DateTime.today() - relativedelta(months=2)).strftime('%Y-%m-%d')"/>
+        <field name="employment_status">probation</field>
+    </record>
+    <record id="employee_frontend" model="hr.employee">
+        <field name="name">Phạm Thị Frontend</field>
+        <field name="department_id" ref="department_it"/>
+        <field name="job_id" ref="job_frontend_developer"/>
+        <field name="parent_id" ref="employee_director"/>
+        <field name="join_date" eval="(DateTime.today() - relativedelta(years=2)).strftime('%Y-%m-%d')"/>
+        <field name="employment_status">official</field>
+    </record>
+    <record id="employee_accountant" model="hr.employee">
+        <field name="name">Vũ Văn Kế Toán</field>
+        <field name="department_id" ref="department_accounting"/>
+        <field name="job_id" ref="job_accountant"/>
+        <field name="parent_id" ref="employee_director"/>
+        <field name="join_date" eval="(DateTime.today() - relativedelta(years=3)).strftime('%Y-%m-%d')"/>
+        <field name="employment_status">official</field>
+    </record>
+
+    <record id="department_board" model="hr.department">
+        <field name="manager_id" ref="employee_director"/>
+    </record>
+    <record id="department_hr" model="hr.department">
+        <field name="manager_id" ref="employee_hr_manager"/>
+    </record>
+    <record id="department_it" model="hr.department">
+        <field name="manager_id" ref="employee_director"/>
+    </record>
+    <record id="department_accounting" model="hr.department">
+        <field name="manager_id" ref="employee_director"/>
+    </record>
+
+    <record id="contract_indefinite" model="hr.contract">
+        <field name="name">Director Indefinite Contract</field>
+        <field name="employee_id" ref="employee_director"/>
+        <field name="contract_category">indefinite</field>
+        <field name="date_start" eval="(DateTime.today() - relativedelta(years=8)).strftime('%Y-%m-%d')"/>
+        <field name="wage">50000000</field>
+        <field name="state">open</field>
+    </record>
+    <record id="contract_expiring" model="hr.contract">
+        <field name="name">HR Manager Fixed-term Contract</field>
+        <field name="employee_id" ref="employee_hr_manager"/>
+        <field name="contract_category">fixed_term</field>
+        <field name="date_start" eval="(DateTime.today() - relativedelta(years=1)).strftime('%Y-%m-%d')"/>
+        <field name="date_end" eval="(DateTime.today() + relativedelta(days=15)).strftime('%Y-%m-%d')"/>
+        <field name="wage">30000000</field>
+        <field name="state">open</field>
+    </record>
+    <record id="contract_probation" model="hr.contract">
+        <field name="name">Backend Probation Contract</field>
+        <field name="employee_id" ref="employee_backend"/>
+        <field name="contract_category">probation</field>
+        <field name="date_start" eval="(DateTime.today() - relativedelta(months=2)).strftime('%Y-%m-%d')"/>
+        <field name="trial_date_end" eval="(DateTime.today() + relativedelta(days=10)).strftime('%Y-%m-%d')"/>
+        <field name="date_end" eval="(DateTime.today() + relativedelta(months=10)).strftime('%Y-%m-%d')"/>
+        <field name="wage">18000000</field>
+        <field name="state">draft</field>
+    </record>
+    <record id="contract_expired" model="hr.contract">
+        <field name="name">Expired Accountant Contract</field>
+        <field name="employee_id" ref="employee_accountant"/>
+        <field name="contract_category">fixed_term</field>
+        <field name="date_start" eval="(DateTime.today() - relativedelta(years=2)).strftime('%Y-%m-%d')"/>
+        <field name="date_end" eval="(DateTime.today() - relativedelta(days=30)).strftime('%Y-%m-%d')"/>
+        <field name="wage">17000000</field>
+        <field name="state">close</field>
+    </record>
+
+    <record id="allocation_backend_paid" model="hr.leave.allocation">
+        <field name="private_name">Annual allocation - Backend</field>
+        <field name="employee_id" ref="employee_backend"/>
+        <field name="holiday_status_id" ref="hr_holidays.holiday_status_cl"/>
+        <field name="number_of_days">12</field>
+        <field name="employee_ids" eval="[(4, ref('employee_backend'))]"/>
+        <field name="state">confirm</field>
+    </record>
+    <record id="allocation_frontend_paid" model="hr.leave.allocation">
+        <field name="private_name">Annual allocation - Frontend</field>
+        <field name="employee_id" ref="employee_frontend"/>
+        <field name="holiday_status_id" ref="hr_holidays.holiday_status_cl"/>
+        <field name="number_of_days">12</field>
+        <field name="employee_ids" eval="[(4, ref('employee_frontend'))]"/>
+        <field name="state">confirm</field>
+    </record>
+    <function model="hr.leave.allocation" name="action_validate">
+        <value eval="[ref('allocation_backend_paid'), ref('allocation_frontend_paid')]"/>
+    </function>
+</odoo>

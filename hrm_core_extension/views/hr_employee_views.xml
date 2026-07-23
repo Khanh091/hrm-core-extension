@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_employee_form_hrm_core" model="ir.ui.view">
+        <field name="name">hr.employee.form.hrm.core</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+            <field name="name" position="after">
+                <field name="employee_code" class="oe_inline"/>
+                <field name="employment_status" class="oe_inline"/>
+            </field>
+            <field name="work_email" position="after">
+                <field name="personal_email" widget="email"/>
+                <field name="join_date"/>
+                <field name="resignation_date" invisible="employment_status != 'resigned'"/>
+            </field>
+            <field name="emergency_phone" position="after">
+                <field name="emergency_contact_name"/>
+                <field name="emergency_contact_phone" widget="phone"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_employee_tree_hrm_core" model="ir.ui.view">
+        <field name="name">hr.employee.tree.hrm.core</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_tree"/>
+        <field name="arch" type="xml">
+            <field name="name" position="before">
+                <field name="employee_code"/>
+            </field>
+            <field name="department_id" position="after">
+                <field name="employment_status" widget="badge" optional="show"/>
+                <field name="join_date" optional="show"/>
+            </field>
+        </field>
+    </record>
+</odoo>

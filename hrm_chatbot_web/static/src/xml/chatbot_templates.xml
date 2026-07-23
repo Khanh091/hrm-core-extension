@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="hrm_chatbot_web.HrmChatbotRoot" owl="1">
+        <div t-if="state.enabled" class="o_hrm_chatbot_root">
+            <section t-if="state.isOpen"
+                     t-att-class="state.isMinimized ? 'o_hrm_chatbot_popup is-minimized' : 'o_hrm_chatbot_popup'"
+                     role="dialog"
+                     aria-modal="false"
+                     aria-label="Trợ lý HRM">
+                <header class="o_hrm_chatbot_header">
+                    <div class="o_hrm_chatbot_header_identity">
+                        <span class="o_hrm_chatbot_header_icon" aria-hidden="true">
+                            <i class="fa fa-comments"/>
+                        </span>
+                        <div>
+                            <div class="o_hrm_chatbot_title">Trợ lý HRM</div>
+                            <div class="o_hrm_chatbot_subtitle">Hỗ trợ thông tin nhân sự</div>
+                        </div>
+                    </div>
+                    <div class="o_hrm_chatbot_header_actions">
+                        <button type="button"
+                                class="o_hrm_chatbot_icon_button"
+                                t-att-title="state.isMinimized ? 'Mở rộng' : 'Thu nhỏ'"
+                                t-att-aria-label="state.isMinimized ? 'Mở rộng cửa sổ chat' : 'Thu nhỏ cửa sổ chat'"
+                                t-on-click="toggleMinimize">
+                            <i t-att-class="state.isMinimized ? 'fa fa-window-maximize' : 'fa fa-minus'" aria-hidden="true"/>
+                        </button>
+                        <button type="button"
+                                class="o_hrm_chatbot_icon_button"
+                                title="Đóng"
+                                aria-label="Đóng cửa sổ chat"
+                                t-on-click="closeChat">
+                            <i class="fa fa-times" aria-hidden="true"/>
+                        </button>
+                    </div>
+                </header>
+
+                <t t-if="!state.isMinimized">
+                    <div class="o_hrm_chatbot_messages"
+                         t-ref="messages"
+                         aria-live="polite"
+                         aria-relevant="additions">
+                        <div t-if="!state.messages.length and !state.isLoading"
+                             class="o_hrm_chatbot_empty">
+                            <i class="fa fa-comments-o" aria-hidden="true"/>
+                            <div class="o_hrm_chatbot_empty_title">Bạn cần hỗ trợ gì?</div>
+                            <div class="o_hrm_chatbot_empty_text">
+                                Hãy nhập câu hỏi về thông tin nhân sự bạn được phép truy cập.
+                            </div>
+                        </div>
+
+                        <div t-foreach="state.messages"
+                             t-as="message"
+                             t-key="message.id"
+                             t-att-class="'o_hrm_chatbot_message is-' + message.role">
+                            <div class="o_hrm_chatbot_bubble">
+                                <div t-if="message.content"
+                                     class="o_hrm_chatbot_message_content"><t t-esc="message.content"/></div>
+                                <div t-if="message.role === 'assistant' and !message.content and (message.status === 'connecting' or message.status === 'processing')"
+                                     class="o_hrm_chatbot_stream_stage"
+                                     role="status">
+                                    <span class="o_hrm_chatbot_typing" aria-hidden="true">
+                                        <span/><span/><span/>
+                                    </span>
+                                    <span><t t-esc="message.stageMessage or 'Đang xử lý yêu cầu...'"/></span>
+                                </div>
+                                <div t-if="message.status === 'error'" class="o_hrm_chatbot_message_status is-error">
+                                    <i class="fa fa-exclamation-circle" aria-hidden="true"/>
+                                    <t t-esc="message.interruptionMessage or 'Không thể hoàn tất phản hồi.'"/>
+                                </div>
+                                <div t-if="message.status === 'aborted'" class="o_hrm_chatbot_message_status">
+                                    <i class="fa fa-stop-circle" aria-hidden="true"/>
+                                    <t t-esc="message.interruptionMessage or 'Đã dừng phản hồi.'"/>
+                                </div>
+                                <div t-if="message.requiresConfirmation"
+                                     class="o_hrm_chatbot_confirmation"
+                                     role="status">
+                                    <div class="o_hrm_chatbot_confirmation_badge">
+                                        <i class="fa fa-clock-o" aria-hidden="true"/>
+                                        Đang chờ xác nhận
+                                    </div>
+                                    <div>Đơn chưa được tạo.</div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div t-if="state.error" class="o_hrm_chatbot_error" role="alert">
+                        <i class="fa fa-exclamation-triangle" aria-hidden="true"/>
+                        <span><t t-esc="state.error"/></span>
+                    </div>
+
+                    <footer class="o_hrm_chatbot_composer">
+                        <div class="o_hrm_chatbot_input_wrap">
+                            <textarea t-ref="composer"
+                                      t-model="state.inputText"
+                                      t-on-input="onInput"
+                                      t-on-keydown="onKeydown"
+                                      class="o_hrm_chatbot_input"
+                                      rows="1"
+                                      maxlength="4000"
+                                      placeholder="Nhập câu hỏi…"
+                                      aria-label="Nội dung gửi Trợ lý HRM"
+                                      t-att-disabled="state.isLoading"/>
+                            <button type="button"
+                                    class="o_hrm_chatbot_send"
+                                    title="Gửi tin nhắn"
+                                    aria-label="Gửi tin nhắn"
+                                    t-att-disabled="!canSend"
+                                    t-on-click="sendMessage">
+                                <i class="fa fa-paper-plane" aria-hidden="true"/>
+                            </button>
+                        </div>
+                        <div class="o_hrm_chatbot_composer_meta">
+                            <span>Enter để gửi · Shift + Enter để xuống dòng</span>
+                            <button t-if="state.isLoading"
+                                    type="button"
+                                    class="btn btn-link o_hrm_chatbot_stop"
+                                    t-on-click="stopStreaming">
+                                <i class="fa fa-stop-circle" aria-hidden="true"/>
+                                Dừng
+                            </button>
+                            <span t-if="showCharacterCount"
+                                  t-att-class="state.inputText.length >= 4000 ? 'is-limit' : ''">
+                                <t t-esc="state.inputText.length"/>/4000
+                            </span>
+                        </div>
+                    </footer>
+                </t>
+            </section>
+
+            <button type="button"
+                    class="o_hrm_chatbot_launcher"
+                    title="Trợ lý HRM"
+                    aria-label="Trợ lý HRM"
+                    t-att-aria-expanded="state.isOpen and !state.isMinimized"
+                    t-on-click="toggleChat">
+                <i t-att-class="state.isOpen and !state.isMinimized ? 'fa fa-times' : 'fa fa-comments'"
+                   aria-hidden="true"/>
+            </button>
+        </div>
+    </t>
+</templates>

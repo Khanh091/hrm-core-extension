@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="hr_contract_view_form_hrm_core" model="ir.ui.view">
+        <field name="name">hr.contract.form.hrm.core</field>
+        <field name="model">hr.contract</field>
+        <field name="inherit_id" ref="hr_contract.hr_contract_view_form"/>
+        <field name="arch" type="xml">
+            <field name="name" position="after">
+                <field name="contract_code" class="oe_inline"/>
+                <field name="contract_category" class="oe_inline"/>
+            </field>
+            <field name="date_end" position="after">
+                <field name="trial_date_end"/>
+                <field name="expiry_warning_days"/>
+                <field name="remaining_days" readonly="1" invisible="not date_end"/>
+                <field name="is_expiring_soon" widget="boolean_toggle" readonly="1"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="hr_contract_view_tree_hrm_core" model="ir.ui.view">
+        <field name="name">hr.contract.tree.hrm.core</field>
+        <field name="model">hr.contract</field>
+        <field name="inherit_id" ref="hr_contract.hr_contract_view_tree"/>
+        <field name="arch" type="xml">
+            <field name="employee_id" position="before">
+                <field name="contract_code"/>
+            </field>
+            <field name="date_end" position="after">
+                <field name="contract_category" optional="show"/>
+                <field name="remaining_days" optional="show"/>
+                <field name="is_expiring_soon" widget="boolean" optional="show"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="hr_contract_view_search_hrm_core" model="ir.ui.view">
+        <field name="name">hr.contract.search.hrm.core</field>
+        <field name="model">hr.contract</field>
+        <field name="inherit_id" ref="hr_contract.hr_contract_view_search"/>
+        <field name="arch" type="xml">
+            <field name="name" position="after">
+                <field name="contract_code"/>
+            </field>
+            <filter name="running" position="after">
+                <filter string="Expiring Soon" name="hrm_expiring_soon" domain="[('is_expiring_soon', '=', True)]"/>
+                <filter string="Expired" name="hrm_expired" domain="[('date_end', '&lt;', context_today())]"/>
+                <filter string="Indefinite" name="hrm_indefinite" domain="[('date_end', '=', False)]"/>
+            </filter>
+        </field>
+    </record>
+</odoo>

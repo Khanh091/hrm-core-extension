@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.hrm.chatbot.web</field>
+        <field name="model">res.config.settings</field>
+        <field name="priority" eval="80"/>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="HRM Chatbot" string="HRM Chatbot" name="hrm_chatbot_web" groups="base.group_system">
+                    <block title="HRM Chatbot" name="hrm_chatbot_web_settings">
+                        <setting id="hrm_chatbot_enabled_setting"
+                                 string="Trợ lý HRM"
+                                 help="Hiển thị giao diện chatbot trong Odoo Web Client.">
+                            <field name="hrm_chatbot_enabled"/>
+                        </setting>
+                        <setting id="hrm_chatbot_fastapi_base_url_setting"
+                                 string="FastAPI Base URL"
+                                 help="Địa chỉ server-side của FastAPI chatbot, không bao gồm /api/v1/chat hoặc /api/v1/chat/stream."
+                                 invisible="not hrm_chatbot_enabled">
+                            <field name="hrm_chatbot_fastapi_base_url" placeholder="http://localhost:8000"/>
+                        </setting>
+                        <setting id="hrm_chatbot_fastapi_connect_timeout_setting"
+                                 string="FastAPI Connect Timeout"
+                                 help="Thời gian tối đa để thiết lập kết nối FastAPI, từ 1 đến 60 giây."
+                                 invisible="not hrm_chatbot_enabled">
+                            <field name="hrm_chatbot_fastapi_connect_timeout"/>
+                        </setting>
+                        <setting id="hrm_chatbot_fastapi_stream_timeout_setting"
+                                 string="FastAPI Stream Timeout"
+                                 help="Thời gian tối đa không nhận được dữ liệu stream, từ 1 đến 3600 giây."
+                                 invisible="not hrm_chatbot_enabled">
+                            <field name="hrm_chatbot_fastapi_stream_timeout"/>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Reuse standard HR application menus; only attendance views are extended here. -->
+    <record id="hr_attendance_view_form_hrm_core" model="ir.ui.view">
+        <field name="name">hr.attendance.form.hrm.core</field>
+        <field name="model">hr.attendance</field>
+        <field name="inherit_id" ref="hr_attendance.hr_attendance_view_form"/>
+        <field name="arch" type="xml">
+            <field name="check_out" position="after">
+                <field name="attendance_note"/>
+                <field name="is_manual_adjustment"/>
+                <field name="adjustment_reason" invisible="not is_manual_adjustment" required="is_manual_adjustment"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="hr_attendance_view_tree_hrm_core" model="ir.ui.view">
+        <field name="name">hr.attendance.tree.hrm.core</field>
+        <field name="model">hr.attendance</field>
+        <field name="inherit_id" ref="hr_attendance.view_attendance_tree"/>
+        <field name="arch" type="xml">
+            <field name="check_out" position="after">
+                <field name="attendance_note" optional="hidden"/>
+                <field name="is_manual_adjustment" optional="show"/>
+                <field name="adjustment_reason" optional="hidden"/>
+            </field>
+        </field>
+    </record>
+</odoo>

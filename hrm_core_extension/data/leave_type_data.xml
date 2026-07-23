@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Odoo 17 hr_holidays already provides equivalent allocation-aware types:
+        Paid Time Off, Sick Time Off and Unpaid. They are intentionally reused
+        to avoid duplicate leave types and duplicate balance configuration.
+    -->
+</odoo>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="group_hrm_employee" model="res.groups">
+        <field name="name">HRM Employee</field>
+        <field name="category_id" ref="base.module_category_human_resources"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="group_hrm_manager" model="res.groups">
+        <field name="name">HRM Manager</field>
+        <field name="category_id" ref="base.module_category_human_resources"/>
+        <field name="implied_ids" eval="[
+            (4, ref('hrm_core_extension.group_hrm_employee')),
+            (4, ref('hr.group_hr_manager')),
+            (4, ref('hr_contract.group_hr_contract_manager')),
+            (4, ref('hr_holidays.group_hr_holidays_manager'))
+        ]"/>
+    </record>
+
+    <record id="group_hrm_admin" model="res.groups">
+        <field name="name">HRM Administrator</field>
+        <field name="category_id" ref="base.module_category_human_resources"/>
+        <field name="implied_ids" eval="[(4, ref('hrm_core_extension.group_hrm_manager'))]"/>
+    </record>
+</odoo>

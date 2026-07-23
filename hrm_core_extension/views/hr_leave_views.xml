@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="hr_leave_view_form_hrm_core" model="ir.ui.view">
+        <field name="name">hr.leave.form.hrm.core</field>
+        <field name="model">hr.leave</field>
+        <field name="inherit_id" ref="hr_holidays.hr_leave_view_form"/>
+        <field name="arch" type="xml">
+            <field name="holiday_status_id" position="before">
+                <field name="request_code" readonly="1"/>
+                <field name="employee_department_id" readonly="1"/>
+                <field name="chatbot_created" readonly="1"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="hr_leave_view_tree_hrm_core" model="ir.ui.view">
+        <field name="name">hr.leave.tree.hrm.core</field>
+        <field name="model">hr.leave</field>
+        <field name="inherit_id" ref="hr_holidays.hr_leave_view_tree"/>
+        <field name="arch" type="xml">
+            <field name="all_employee_ids" position="before">
+                <field name="request_code"/>
+            </field>
+            <field name="department_id" position="after">
+                <field name="employee_department_id" optional="show"/>
+                <field name="chatbot_created" optional="hidden"/>
+            </field>
+        </field>
+    </record>
+</odoo>
